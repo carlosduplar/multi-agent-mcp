@@ -1,0 +1,25 @@
+orchestrators:
+  claude:
+    name: claude
+    command: claude
+    args: []
+    enabled: true
+    env: {}
+    timeout: 300
+    max_retries: 3
+  gemini:
+    name: gemini
+    command: gemini
+    args: []
+    enabled: true
+    env: {}
+    timeout: 300
+    max_retries: 3
+  aider:
+    name: aider
+    command: aider
+    args: []
+    enabled: true
+    env: {}
+    timeout: 300
+    max_retries: 3
