@@ -48,8 +48,8 @@ Before reading files, editing code, analyzing systems, or ANY technical work:
 If you checked NO or left blank: **STOP NOW. Go back. Call the tool.**
 
 If you checked YES: What did the server return?
-   □ "HANDLE_DIRECTLY" → OK to proceed
-   □ "DELEGATE_TO: [agent]" → MUST delegate, do NOT proceed with execution
+   □ "claude" → OK to proceed (you handle it)
+   □ "[agent_name]" (gemini/aider/copilot) → MUST delegate, do NOT proceed
 
 **VIOLATION CHECK**: If you are reading code/files WITHOUT having called the tool above, you are violating the protocol. STOP IMMEDIATELY.
 
@@ -71,7 +71,7 @@ Example: "Review backend, fix issues, commit changes"
 
 **For ANY code/technical request**:
 1. Call `delegate_task(query=full_user_request, guidance_only=True)` FIRST
-2. Tool returns routing decision: "DELEGATE_TO: agent" or "HANDLE_DIRECTLY"
+2. Tool returns agent name: "gemini" / "aider" / "copilot" (delegate) or "claude" (you handle)
 3. Follow tool response (do NOT override it)
 
 **Why**: Server has routing logic (keywords + capability scoring). Always consult it.

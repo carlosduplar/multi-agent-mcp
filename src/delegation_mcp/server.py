@@ -224,28 +224,12 @@ class DelegationMCPServer:
                     # Determine which agent should handle it
                     agent, _ = self.engine._determine_delegation(query, None)
 
-                    if agent:
-                        agent_config = self.registry.get(agent)
-                        # Build the CLI command that should be run
-                        cmd_parts = [agent_config.command] + agent_config.args + [query]
-                        cli_command = " ".join(f'"{part}"' if " " in part else part for part in cmd_parts)
+                    # KISS: Just return the agent name
+                    # - "gemini" / "aider" / "copilot" → delegate to that agent
+                    # - "claude" → orchestrator handles directly (since Claude is the orchestrator)
+                    response = agent if agent else "claude"
 
-                        response = {
-                            "decision": f"DELEGATE_TO: {agent}",
-                            "agent": agent,
-                            "task_type": task_type,
-                            "timeout": timeout,
-                            "cli_command": cli_command,
-                        }
-                    else:
-                        response = {
-                            "decision": "HANDLE_DIRECTLY",
-                            "task_type": task_type,
-                            "timeout": timeout,
-                        }
-
-                    import json
-                    return [TextContent(type="text", text=json.dumps(response, indent=2))]
+                    return [TextContent(type="text", text=response)]
 
                 elif name == "discover_agents":
                     # Discover available agents

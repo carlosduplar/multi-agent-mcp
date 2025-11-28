@@ -82,22 +82,31 @@ def create_monitor_ui(demo_server=None):
         """)
 
         # Configuration Section
-        with gr.Accordion("⚙️ Task Routing Configuration (Just like install.py!)", open=False):
-            gr.Markdown("### Assign Agents to Task Categories")
+        with gr.Accordion("⚙️ Task Routing Configuration", open=False):
+            gr.Markdown("### 1️⃣ Select Available Agents")
+            gr.Markdown("*Choose which AI agents are installed and available on your system*")
+
+            with gr.Row():
+                agent_gemini = gr.Checkbox(label="🔷 Gemini", value=True)
+                agent_claude = gr.Checkbox(label="🟣 Claude", value=True)
+                agent_aider = gr.Checkbox(label="🟢 Aider", value=True)
+                agent_copilot = gr.Checkbox(label="🔵 Copilot", value=False)
+
+            gr.Markdown("### 2️⃣ Assign Agents to Task Categories")
             gr.Markdown("*Configure which agent handles each type of task - same options as install.py*")
 
             with gr.Row():
                 with gr.Column():
-                    security_agent = gr.Radio(["gemini", "claude", "aider"], value="gemini", label="🔒 Security Audits")
-                    architecture_agent = gr.Radio(["claude", "gemini", "aider"], value="claude", label="🏗️ Architecture Design")
-                    refactoring_agent = gr.Radio(["aider", "claude", "gemini"], value="aider", label="🔧 Refactoring")
-                    quick_fix_agent = gr.Radio(["aider", "claude", "gemini"], value="aider", label="⚡ Quick Fixes")
+                    security_agent = gr.Dropdown(["gemini", "claude", "aider", "copilot"], value="gemini", label="🔒 Security Audits")
+                    architecture_agent = gr.Dropdown(["claude", "gemini", "aider", "copilot"], value="claude", label="🏗️ Architecture Design")
+                    refactoring_agent = gr.Dropdown(["aider", "claude", "gemini", "copilot"], value="aider", label="🔧 Refactoring")
+                    quick_fix_agent = gr.Dropdown(["aider", "claude", "gemini", "copilot"], value="aider", label="⚡ Quick Fixes")
 
                 with gr.Column():
-                    code_review_agent = gr.Radio(["claude", "gemini", "aider"], value="claude", label="👀 Code Review")
-                    performance_agent = gr.Radio(["gemini", "claude", "aider"], value="gemini", label="🚀 Performance")
-                    testing_agent = gr.Radio(["claude", "gemini", "aider"], value="claude", label="🧪 Testing")
-                    git_agent = gr.Radio(["aider", "claude", "gemini"], value="aider", label="📦 Git Operations")
+                    code_review_agent = gr.Dropdown(["claude", "gemini", "aider", "copilot"], value="claude", label="👀 Code Review")
+                    performance_agent = gr.Dropdown(["gemini", "claude", "aider", "copilot"], value="gemini", label="🚀 Performance")
+                    testing_agent = gr.Dropdown(["claude", "gemini", "aider", "copilot"], value="claude", label="🧪 Testing")
+                    git_agent = gr.Dropdown(["aider", "claude", "gemini", "copilot"], value="aider", label="📦 Git Operations")
 
             gr.Markdown("""
             **Try it:** Change "Security Audits" from Gemini to Claude, then test a security query!
@@ -167,6 +176,44 @@ def create_monitor_ui(demo_server=None):
                     lines=2,
                     interactive=False
                 )
+
+        def update_agent_dropdowns(gemini_enabled, claude_enabled, aider_enabled, copilot_enabled,
+                                   sec_current, arch_current, refactor_current, fix_current,
+                                   review_current, perf_current, test_current, git_current):
+            """Update dropdown choices based on selected agents and auto-reassign if needed."""
+            # Build list of available agents
+            available = []
+            if gemini_enabled:
+                available.append("gemini")
+            if claude_enabled:
+                available.append("claude")
+            if aider_enabled:
+                available.append("aider")
+            if copilot_enabled:
+                available.append("copilot")
+
+            # If no agents selected, default to all
+            if not available:
+                available = ["gemini", "claude", "aider", "copilot"]
+
+            # Helper function to get valid value (auto-reassign if current is disabled)
+            def get_valid_value(current_value):
+                if current_value in available:
+                    return current_value
+                # Auto-reassign to first available agent
+                return available[0]
+
+            # Return updates for all 8 dropdowns
+            return [
+                gr.update(choices=available, value=get_valid_value(sec_current)),
+                gr.update(choices=available, value=get_valid_value(arch_current)),
+                gr.update(choices=available, value=get_valid_value(refactor_current)),
+                gr.update(choices=available, value=get_valid_value(fix_current)),
+                gr.update(choices=available, value=get_valid_value(review_current)),
+                gr.update(choices=available, value=get_valid_value(perf_current)),
+                gr.update(choices=available, value=get_valid_value(test_current)),
+                gr.update(choices=available, value=get_valid_value(git_current)),
+            ]
 
         async def test_routing(query, sec_agent, arch_agent, refactor_agent, fix_agent,
                               review_agent, perf_agent, test_agent, git_agent):
@@ -282,6 +329,18 @@ def create_monitor_ui(demo_server=None):
             ],
             outputs=[decision_output, task_type_output, complexity_output, reasoning_output, cli_command_output]
         )
+
+        # Wire up checkbox changes to update dropdowns
+        agent_checkboxes = [agent_gemini, agent_claude, agent_aider, agent_copilot]
+        task_dropdowns = [security_agent, architecture_agent, refactoring_agent, quick_fix_agent,
+                         code_review_agent, performance_agent, testing_agent, git_agent]
+
+        for checkbox in agent_checkboxes:
+            checkbox.change(
+                fn=update_agent_dropdowns,
+                inputs=agent_checkboxes + task_dropdowns,
+                outputs=task_dropdowns
+            )
 
         gr.Markdown("---")
 
